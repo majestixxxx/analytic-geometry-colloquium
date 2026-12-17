@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Колоквиум по аналитической геометрии</title>
+<meta name="claude:search" content="Интерактивный конспект для колоквиума по аналитической геометрии: прямая на плоскости, плоскость и прямая в пространстве. Карточки вопросов с выводами формул, перетаскиваемые чертежи, мини-калькуляторы, шпаргалка и режим тренировки. Похоже на учебное приложение с клетчатой бумагой.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600&family=Unbounded:wght@500;700&display=swap">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<style>
+:root{
+  /* layout idea: sidebar of numbered question tiles, one worked card at a time, graph-paper header */
+  --bg:#f3f6fb;--card:#ffffff;--ink:#14213d;--muted:#566680;--line:#d5deec;--accent:#d9481f;--accent-soft:#fdeee8;--teal:#0e8a8c;--teal-soft:#e2f4f4;--shadow:0 1px 2px rgba(20,33,61,.06),0 6px 18px rgba(20,33,61,.05);
+  --display:"Unbounded","Onest",system-ui,sans-serif;--body:"Onest",system-ui,-apple-system,"Segoe UI",sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d1526;--card:#15213a;--ink:#e8eefb;--muted:#9aaaca;--line:#273654;--accent:#ff7d4f;--accent-soft:#2c1d1a;--teal:#3cc4c6;--teal-soft:#10303a;--shadow:none;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0d1526;--card:#15213a;--ink:#e8eefb;--muted:#9aaaca;--line:#273654;--accent:#ff7d4f;--accent-soft:#2c1d1a;--teal:#3cc4c6;--teal-soft:#10303a;--shadow:none;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:400 16px/1.6 var(--body);-webkit-text-size-adjust:100%}
+h1,h2,h3{text-wrap:balance;margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:6px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--card);border-bottom:1px solid var(--line);background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:28px 28px;background-position:-1px -1px}
+.top-in{max-width:1180px;margin:0 auto;padding:28px 16px 22px;display:flex;flex-wrap:wrap;gap:20px;align-items:flex-end;justify-content:space-between;background:linear-gradient(90deg,var(--card) 55%,transparent)}
+.top h1{font:700 clamp(22px,4vw,34px)/1.15 var(--display);letter-spacing:-.02em;max-width:18ch}
+.top p{margin:8px 0 0;color:var(--muted);max-width:46ch}
+.prog{min-width:230px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.prog b{font:700 22px var(--display)}
+.bar{height:8px;background:var(--line);border-radius:99px;margin-top:8px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--teal);border-radius:99px;transition:width .3s}
+.modes{max-width:1180px;margin:0 auto;padding:12px 16px 0;display:flex;gap:8px;flex-wrap:wrap}
+.mode{border:1px solid var(--line);background:var(--card);padding:8px 16px;border-radius:99px;font-weight:500;text-decoration:none}
+.mode[aria-current="page"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+</style>
+<header class="top"><div class="top-in">
+  <div><h1>Колоквиум по аналитической геометрии</h1><p>Прямая на плоскости, плоскость и прямая в пространстве. Каждый вопрос: суть, вывод по шагам, чертёж, самопроверка.</p></div>
+  <div class="prog" aria-live="polite"><div><b id="pcount">0</b> <span style="color:var(--muted)">из 17 вопросов отмечено «знаю»</span></div><div class="bar"><i id="pbar"></i></div></div>
+</div></header>
+<nav class="modes" aria-label="Режимы">
+  <a class="mode" id="m-topic" href="#p1">Вопросы</a>
+  <a class="mode" id="m-cheat" href="#cheat">Шпаргалка</a>
+  <a class="mode" id="m-train" href="#train">Тренировка</a>
+</nav>
+
+<style>
+.wrap{max-width:1180px;margin:0 auto;padding:16px;display:grid;gap:20px;grid-template-columns:minmax(0,1fr)}
+@media (min-width:920px){.wrap{grid-template-columns:290px minmax(0,1fr);align-items:start}.side{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto}}
+.side{min-width:0}
+.wrap:has(#side[hidden]){grid-template-columns:minmax(0,1fr)}
+.grp{margin:0 0 6px;font:600 12px var(--body);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.tiles{display:flex;gap:8px;overflow-x:auto;padding-bottom:8px;margin-bottom:10px}
+@media (min-width:920px){.tiles{flex-direction:column;overflow:visible}}
+.tile{display:flex;gap:10px;align-items:center;text-align:left;text-decoration:none;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:9px 12px;min-width:210px;transition:border-color .15s}
+@media (min-width:920px){.tile{min-width:0}}
+.tile:hover{border-color:var(--accent)}
+.tile[aria-current="page"]{border-color:var(--accent);box-shadow:inset 3px 0 0 var(--accent)}
+.tile .n{flex:none;width:30px;height:30px;border-radius:8px;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;font:700 13px var(--display)}
+.tile.done .n{background:var(--teal);color:#fff}
+.tile span.t{font-size:14px;line-height:1.3}
+</style>
+<main class="wrap">
+  <aside class="side" id="side" aria-label="Список вопросов"></aside>
+  <section id="main" aria-live="polite"></section>
+</main>
+
+<style>
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px 20px;box-shadow:var(--shadow);min-width:0}
+@media (min-width:600px){.card{padding:28px 30px}}
+.eyebrow{font:600 12px var(--body);letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
+.card h2{font:700 clamp(20px,3vw,27px)/1.25 var(--display);letter-spacing:-.015em;margin:6px 0 16px}
+.hook{background:var(--teal-soft);border-radius:12px;padding:12px 16px;margin:0 0 18px;font-size:17px}
+.hook b{color:var(--teal)}
+.h3{font:600 13px var(--body);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:24px 0 10px}
+.fbox{border-left:4px solid var(--accent);background:var(--accent-soft);border-radius:0 12px 12px 0;padding:6px 14px;overflow-x:auto}
+.fbox + .fbox{margin-top:10px}
+.fbox .katex-display{margin:.6em 0}
+ol.steps{list-style:none;margin:0;padding:0;display:grid;gap:12px;counter-reset:s}
+ol.steps li{counter-increment:s;display:grid;grid-template-columns:34px minmax(0,1fr);gap:12px;align-items:start}
+ol.steps li::before{content:counter(s);width:30px;height:30px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;font:700 13px var(--display);margin-top:2px}
+ol.steps .katex-display{margin:.5em 0;text-align:left}
+ol.steps .katex-display>.katex{text-align:left}
+.steps div{overflow-x:auto}
+.traps{margin:0;padding:12px 16px 12px 36px;background:var(--card);border:1px dashed var(--accent);border-radius:12px}
+.traps li{margin:4px 0}
+.tbl{overflow-x:auto;border:1px solid var(--line);border-radius:12px}
+.tbl table{border-collapse:collapse;width:100%;min-width:480px;font-size:15px}
+.tbl th,.tbl td{padding:8px 12px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+.tbl th{background:var(--bg);font-weight:600;font-size:13px;color:var(--muted)}
+.tbl tr:last-child td{border-bottom:0}
+.check{border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.check .q{font-weight:600}
+.check .a{margin-top:10px;padding-top:10px;border-top:1px dashed var(--line)}
+.btn{border:1px solid var(--ink);background:var(--ink);color:var(--bg);border-radius:10px;padding:8px 16px;font-weight:500}
+.btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+.btn.ok{background:var(--teal);border-color:var(--teal);color:#fff}
+.foot{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-top:26px;padding-top:18px;border-top:1px solid var(--line)}
+.foot .grow{display:flex;gap:8px}
+</style>
+<style>
+.lab{border:1px solid var(--line);border-radius:14px;padding:14px;background:var(--bg);display:grid;gap:14px}
+@media (min-width:700px){.lab.two{grid-template-columns:minmax(0,380px) minmax(0,1fr);align-items:start}}
+.lab svg{width:100%;height:auto;max-width:420px;touch-action:none;background:var(--card);border:1px solid var(--line);border-radius:12px;display:block}
+.lab .out{display:grid;gap:6px;font-size:15px;min-width:0}
+.lab .out .row{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:6px 12px;overflow-x:auto}
+.lab .out .row small{display:block;color:var(--muted);font-size:12px;letter-spacing:.04em;text-transform:uppercase}
+.lab .out .katex{font-size:1.05em}
+.lab .note{font-size:13px;color:var(--muted);margin:0}
+.inputs{display:grid;grid-template-columns:repeat(auto-fit,minmax(88px,1fr));gap:8px}
+.inputs label{display:grid;gap:2px;font-size:12px;color:var(--muted)}
+.inputs input[type=number]{width:100%;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);font:500 15px var(--body)}
+.inputs .gl{grid-column:1/-1;font-weight:600;font-size:13px;color:var(--ink)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:flex;gap:6px;align-items:center;border:1px solid var(--line);background:var(--card);border-radius:99px;padding:5px 12px}
+.verdict{font-weight:600;color:var(--teal)}
+.hand{cursor:grab}
+.cheat{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr))}
+.cheat .card{padding:16px}
+.cheat h3{font:600 15px/1.3 var(--body);margin-bottom:6px}
+.cheat .num{color:var(--accent);font-family:var(--display);font-size:12px}
+.cheat .fbox{padding:2px 10px;font-size:15px}
+.cheat .katex-display{margin:.4em 0}
+.train .big{font:700 clamp(18px,3vw,24px)/1.35 var(--display);margin:16px 0}
+</style>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<script>
+"use strict";
+/* ---------- данные ---------- */
+const R=String.raw;
+const T=[
+/* ===== ПЛОСКОСТЬ ===== */
+{id:'p1',part:'plane',n:1,short:'Точка и направляющий вектор',
+ title:'Прямая по точке и направляющему вектору: каноническое и параметрическое уравнения',
+ hook:R`Прямая — это все точки, до которых можно дойти из $M_0$, шагая вдоль вектора $p$.`,
+ formulas:[R`\frac{x-x_0}{\alpha}=\frac{y-y_0}{\beta}`,R`\begin{cases}x=x_0+\alpha t\\ y=y_0+\beta t\end{cases}\quad t\in\mathbb R`],
+ steps:[
+  R`Дано: $M_0(x_0,y_0)\in l$ и вектор $p=(\alpha,\beta)\ne0$, $p\parallel l$. Берём любую точку $M(x,y)$ плоскости.`,
+  R`$M\in l\iff \overrightarrow{M_0M}\parallel p$, где $\overrightarrow{M_0M}=(x-x_0,\;y-y_0)$.`,
+  R`**Параметрическое.** Первый признак коллинеарности: $\exists t\in\mathbb R:\ \overrightarrow{M_0M}=t\,p$. В координатах $x-x_0=\alpha t,\ y-y_0=\beta t$. В векторной форме: $r=r_0+t\,p$.`,
+  R`**Каноническое.** Второй признак коллинеарности: координаты пропорциональны, то есть $\dfrac{x-x_0}{\alpha}=\dfrac{y-y_0}{\beta}$. Это то же, что выразить $t$ из обоих равенств и приравнять.`,
+  R`**Обратно.** Если координаты точки удовлетворяют уравнению, то по тому же признаку $\overrightarrow{M_0M}\parallel p$, значит $M\in l$. Следствие всегда проверяем в обе стороны.`],
+ traps:[R`Ноль в знаменателе не деление: он означает, что соответствующий числитель тоже равен 0 (например, $\alpha=0\Rightarrow x=x_0$).`,R`Для этих формул подойдёт любая аффинная система координат.`],
+ q:'Как из параметрического уравнения получить каноническое?',a:R`Выразить $t$ из каждого равенства ($t=\frac{x-x_0}{\alpha}$, $t=\frac{y-y_0}{\beta}$) и приравнять правые части.`},
+
+{id:'p2',part:'plane',n:2,short:'Общее уравнение, нормаль',
+ title:'Общее уравнение прямой; уравнение по точке и вектору нормали',
+ hook:R`Нормаль перпендикулярна прямой, поэтому её скалярное произведение с любым вектором вдоль прямой равно нулю.`,
+ formulas:[R`A(x-x_0)+B(y-y_0)=0`,R`Ax+By+C=0,\qquad C=-Ax_0-By_0,\quad A^2+B^2\ne0`],
+ steps:[
+  R`Дано: $M_0(x_0,y_0)\in l$, нормаль $n=(A,B)\ne0$, $n\perp l$, система координат декартова.`,
+  R`$M(x,y)\in l\iff \overrightarrow{M_0M}\perp n\iff(\overrightarrow{M_0M},n)=0$.`,
+  R`В координатах $\overrightarrow{M_0M}=(x-x_0,y-y_0)$, получаем $A(x-x_0)+B(y-y_0)=0$. Обратно: если координаты удовлетворяют уравнению, то $\overrightarrow{M_0M}\perp n$ и $M\in l$.`,
+  R`Раскроем скобки и обозначим $C=-Ax_0-By_0$ (константа): получаем **общее уравнение** $Ax+By+C=0$. Значит любая прямая задаётся таким уравнением.`,
+  R`**Обратно.** Пусть множество $l$ задано $Ax+By+C=0$ и $M_0(x_0,y_0)$ — его точка. Тогда $C=-Ax_0-By_0$, подставляем и снова получаем $A(x-x_0)+B(y-y_0)=0$, а это прямая. Значит любое такое уравнение задаёт прямую.`],
+ traps:[R`$(A,B)$ — нормаль, а направляющий вектор: $(-B,A)$ или $(B,-A)$.`],
+ q:'Что геометрически означают коэффициенты A и B?',a:R`Это координаты вектора нормали $n=(A,B)$ к прямой.`},
+
+{id:'p3',part:'plane',n:3,short:'Через две точки',
+ title:'Уравнение прямой по двум точкам $M_1(x_1,y_1)$, $M_2(x_2,y_2)$',
+ hook:R`Две точки дают направляющий вектор $\overrightarrow{M_1M_2}$, дальше всё как в первом вопросе.`,
+ formulas:[R`\frac{x-x_1}{x_2-x_1}=\frac{y-y_1}{y_2-y_1}`,R`\frac xa+\frac yb=1\quad\text{(в отрезках)}`],
+ steps:[
+  R`Направляющий вектор: $p=\overrightarrow{M_1M_2}=(x_2-x_1,\;y_2-y_1)$. Он ненулевой, так как точки различны.`,
+  R`Подставляем в каноническое уравнение с точкой $M_1$: $\dfrac{x-x_1}{x_2-x_1}=\dfrac{y-y_1}{y_2-y_1}$.`,
+  R`**Частный случай «в отрезках».** Прямая проходит через $A(a,0)$ и $B(0,b)$, $a,b\ne0$. Подставляем: $\dfrac{x-a}{-a}=\dfrac{y}{b}\iff-\dfrac xa+1=\dfrac yb\iff\dfrac xa+\dfrac yb=1$.`],
+ traps:[R`Числа $a$ и $b$ могут быть отрицательными. Прямая через начало координат «в отрезках» не записывается.`],
+ widget:'lineLab',
+ q:'Как записать прямую, если $x_1=x_2$?',a:R`Знаменатель 0, значит и числитель 0: $x=x_1$ (вертикальная прямая).`},
+
+{id:'p4',part:'plane',n:4,short:'Частные случаи общего',
+ title:'Исследование общего уравнения прямой. Частные случаи',
+ hook:R`Смотри на нормаль $(A,B)$: нулевой коэффициент означает, что нормаль лежит вдоль другой оси.`,
+ formulas:[R`Ax+By+C=0,\qquad k=-\frac AB=\operatorname{tg}\alpha,\quad b=-\frac CB`],
+ table:{head:['Условие','Уравнение','Прямая'],rows:[
+  [R`$C=0$`,R`$Ax+By=0$`,'проходит через начало $O(0,0)$'],
+  [R`$A=0$`,R`$By+C=0$, $y=-C/B$`,R`параллельна оси $Ox$`],
+  [R`$B=0$`,R`$Ax+C=0$, $x=-C/A$`,R`параллельна оси $Oy$`],
+  [R`$A=C=0$`,R`$y=0$`,R`сама ось $Ox$`],
+  [R`$B=C=0$`,R`$x=0$`,R`сама ось $Oy$`],
+  [R`$B\ne0$`,R`$y=kx+b$`,R`с угловым коэффициентом: $k=-A/B$, $b=-C/B$ (отрезок на $Oy$)`],
+  [R`$A,B,C\ne0$`,R`$\frac xa+\frac yb=1$`,R`в отрезках: $a=-C/A$, $b=-C/B$`]]},
+ steps:[
+  R`Если $C=0$, координаты $(0,0)$ удовлетворяют уравнению, значит прямая проходит через начало.`,
+  R`Если $A=0$, то $n=(0,B)$ вертикальна, а прямая ей перпендикулярна, то есть горизонтальна: $\parallel Ox$. Аналогично при $B=0$ прямая $\parallel Oy$.`,
+  R`Если $B\ne0$, выражаем $y=-\frac ABx-\frac CB$: это $y=kx+b$. Геометрический смысл: $b$ — отрезок, отсекаемый на оси $Oy$, $k$ — тангенс угла наклона.`],
+ widget:'cases2',
+ q:'Что значит A = 0 и C = 0 одновременно?',a:R`Уравнение $By=0$, то есть $y=0$: это сама ось $Ox$.`},
+
+{id:'p5',part:'plane',n:5,short:'Расстояние до прямой, отклонение',
+ title:'Расстояние от точки $M_0(x_0,y_0)$ до прямой $Ax+By+C=0$. Отклонение точки от прямой',
+ hook:R`Расстояние — это длина проекции вектора от любой точки прямой до $M_0$ на нормаль.`,
+ formulas:[R`h=\frac{|Ax_0+By_0+C|}{\sqrt{A^2+B^2}}`,R`\delta=\frac{Ax_0+By_0+C}{\pm\sqrt{A^2+B^2}}`],
+ steps:[
+  R`Возьми любую точку $N(x_1,y_1)\in l$, тогда $Ax_1+By_1+C=0$, то есть $C=-Ax_1-By_1$.`,
+  R`Перпендикуляр из $M_0$ на $l$ параллелен нормали $n$, значит $h$ — длина проекции $\overrightarrow{NM_0}$ на $n$: $h=\dfrac{|(\overrightarrow{NM_0},n)|}{|n|}$.`,
+  R`Считаем скалярное произведение: $A(x_0-x_1)+B(y_0-y_1)=Ax_0+By_0-(Ax_1+By_1)=Ax_0+By_0+C$.`,
+  R`Делим на $|n|=\sqrt{A^2+B^2}$ и получаем формулу. Для нормального уравнения ($A^2+B^2=1$) знаменатель равен 1.`,
+  R`**Отклонение.** Нормальное уравнение $x\cos\alpha+y\sin\alpha-p=0$, $p\ge0$. Отклонение $\delta$ — значение левой части в точке. Знак: $\delta>0$, если точка и начало по разные стороны от прямой, $\delta<0$ — по одну. Всегда $|\delta|=h$.`,
+  R`Чтобы привести общее уравнение к нормальному, умножь на $\mu=\dfrac{\pm1}{\sqrt{A^2+B^2}}$, знак берётся **противоположным знаку $C$**.`],
+ traps:[R`В лекционной формуле потерян модуль. Расстояние не бывает отрицательным.`,R`Определение отклонения в лекциях не дано, сверься со своими конспектами.`],
+ widget:'lineLab',
+ q:'Чему равно отклонение начала координат от прямой?',a:R`$\delta=-p\le0$, потому что начало лежит «по ту же сторону», что и само начало.`},
+
+{id:'p6',part:'plane',n:6,short:'Полярная система координат',
+ title:'Полярная система координат',
+ hook:R`Точку задаём расстоянием до полюса и углом от полярной оси.`,
+ formulas:[R`x=r\cos\varphi,\quad y=r\sin\varphi,\quad r=\sqrt{x^2+y^2}`,R`p=r\cos(\alpha-\varphi)\ \Longleftrightarrow\ x\cos\alpha+y\sin\alpha-p=0`],
+ steps:[
+  R`Берём полюс $O$ и полярную ось $OP$ с единичным отрезком $OE$. Для точки $M$: $r=OM$ (полярный радиус), $\varphi=\angle(\overrightarrow{OE},\overrightarrow{OM})$ — ориентированный угол. Ограничения: $r\ge0$, $\varphi\in[0,2\pi)$ или $(-\pi,\pi]$; при $r=0$ угол не определён.`,
+  R`**Связь с декартовыми.** Совмещаем начало с полюсом, $Ox$ с полярной осью. Из прямоугольных треугольников $OMM_1$, $OMM_2$: $x=r\cos\varphi$, $y=r\sin\varphi$, $r=\sqrt{x^2+y^2}$.`,
+  R`**Угол** находим из пары $\cos\varphi=x/r$, $\sin\varphi=y/r$. Одного $\operatorname{arctg}(y/x)$ мало: оно верно только при $x>0$. Или так: $\varphi=\arccos\frac xr$ при $y\ge0$ и $\varphi=-\arccos\frac xr$ при $y<0$.`,
+  R`**Прямая.** Опустим перпендикуляр $ON$ из полюса на $l$: $p=ON$, $\alpha$ — угол между $OP$ и $ON$. Из треугольника $OMN$: $p=r\cos(\alpha-\varphi)$.`,
+  R`Раскроем косинус разности: $r\cos\varphi\cos\alpha+r\sin\varphi\sin\alpha-p=0$, и по формулам перехода $x\cos\alpha+y\sin\alpha-p=0$ — нормальное уравнение прямой ($\cos^2\alpha+\sin^2\alpha=1$).`],
+ traps:[R`Угол $\varphi$ нельзя однозначно найти ни из синуса, ни из косинуса по отдельности, нужны оба.`],
+ widget:'polar',
+ q:'Что такое p и α в уравнении $p=r\cos(\alpha-\varphi)$?',a:R`$p$ — расстояние от полюса до прямой, $\alpha$ — угол между полярной осью и перпендикуляром из полюса на прямую.`},
+
+/* ===== ПРОСТРАНСТВО ===== */
+{id:'s1',part:'space',n:1,short:'Плоскость: точка и два вектора',
+ title:'Уравнение плоскости по точке и двум направляющим векторам. Каноническое и параметрическое',
+ hook:R`Вектор $\overrightarrow{M_0M}$ лежит в плоскости вместе с $p$ и $q$, значит три вектора компланарны.`,
+ formulas:[R`\begin{vmatrix}x-x_0&y-y_0&z-z_0\\ \alpha_1&\beta_1&\gamma_1\\ \alpha_2&\beta_2&\gamma_2\end{vmatrix}=0`,R`\begin{cases}x=x_0+\alpha_1t_1+\alpha_2t_2\\ y=y_0+\beta_1t_1+\beta_2t_2\\ z=z_0+\gamma_1t_1+\gamma_2t_2\end{cases}`],
+ steps:[
+  R`Дано: $M_0(x_0,y_0,z_0)\in\pi$, неколлинеарные $p=(\alpha_1,\beta_1,\gamma_1)\parallel\pi$ и $q=(\alpha_2,\beta_2,\gamma_2)\parallel\pi$.`,
+  R`Для любой $M(x,y,z)\in\pi$ вектор $\overrightarrow{M_0M}=(x-x_0,y-y_0,z-z_0)$ лежит в плоскости, значит компланарен $p$ и $q$.`,
+  R`Компланарность трёх векторов $\iff$ смешанное произведение равно нулю $\iff$ определитель из их координат равен нулю. Это уравнение плоскости.`,
+  R`**Параметрическое.** Так как $p,q$ неколлинеарны и $\overrightarrow{M_0M}$ лежит с ними в одной плоскости, векторы линейно зависимы: $\overrightarrow{M_0M}=t_1p+t_2q$. В координатах получаем три равенства выше.`,
+  R`**Обратно:** если точка удовлетворяет уравнению, то $\overrightarrow{M_0M},p,q$ компланарны, а так как $p,q$ неколлинеарны, $M\in\pi$.`],
+ q:'Почему векторы p и q должны быть неколлинеарными?',a:R`Иначе они задают только направление (прямую), а не плоскость, и из условия компланарности плоскость однозначно не получить.`},
+
+{id:'s2',part:'space',n:2,short:'Плоскость: точка и нормаль',
+ title:'Плоскость по точке $M_0$ и нормальному вектору $N=(A,B,C)$. Общее уравнение',
+ hook:R`Всё то же, что и для прямой на плоскости: $\overrightarrow{M_0M}\perp N$.`,
+ formulas:[R`A(x-x_0)+B(y-y_0)+C(z-z_0)=0`,R`Ax+By+Cz+D=0,\quad D=-Ax_0-By_0-Cz_0`],
+ steps:[
+  R`Дано: $M_0(x_0,y_0,z_0)\in\pi$ и $N=(A,B,C)\perp\pi$.`,
+  R`$M(x,y,z)\in\pi\iff\overrightarrow{M_0M}\perp N\iff(\overrightarrow{M_0M},N)=0$. В координатах: $A(x-x_0)+B(y-y_0)+C(z-z_0)=0$.`,
+  R`Раскрываем скобки и обозначаем $D=-Ax_0-By_0-Cz_0$: получаем **общее уравнение** $Ax+By+Cz+D=0$ (линейное относительно трёх переменных).`,
+  R`**Обратно.** Любое уравнение $Ax+By+Cz+D=0$ с $A^2+B^2+C^2\ne0$ задаёт плоскость: берём любое его решение $(x_0,y_0,z_0)$, находим $D=-Ax_0-By_0-Cz_0$ и приходим к уравнению через точку и нормаль.`],
+ traps:[R`Коэффициенты $A,B,C$ — координаты нормали.`],
+ q:'Как по общему уравнению найти нормаль?',a:R`$N=(A,B,C)$, коэффициенты при $x,y,z$.`},
+
+{id:'s3',part:'space',n:3,short:'Плоскость по трём точкам',
+ title:'Уравнение плоскости по трём точкам',
+ hook:R`Три точки дают два вектора в плоскости, и снова работает компланарность.`,
+ formulas:[R`\begin{vmatrix}x-x_1&y-y_1&z-z_1\\ x_2-x_1&y_2-y_1&z_2-z_1\\ x_3-x_1&y_3-y_1&z_3-z_1\end{vmatrix}=0`],
+ steps:[
+  R`Дано: $M_1,M_2,M_3\in\pi$, не лежащие на одной прямой.`,
+  R`Для любой $M(x,y,z)\in\pi$ векторы $\overrightarrow{M_1M},\ \overrightarrow{M_1M_2},\ \overrightarrow{M_1M_3}$ лежат в плоскости, то есть компланарны.`,
+  R`Их смешанное произведение равно нулю. В координатах это определитель выше, раскрываем его по первой строке.`],
+ traps:[R`Условие «не на одной прямой» нужно, чтобы $\overrightarrow{M_1M_2}$ и $\overrightarrow{M_1M_3}$ были неколлинеарны.`],
+ widget:'planeThree',
+ q:'Что получится, если три точки лежат на одной прямой?',a:R`Определитель тождественно нулевой, плоскость не определена однозначно (подходит любая плоскость, содержащая эту прямую).`},
+
+{id:'s4',part:'space',n:4,short:'В отрезках',
+ title:'Уравнение плоскости «в отрезках»',
+ hook:R`Три точки на осях: $(a,0,0)$, $(0,b,0)$, $(0,0,c)$.`,
+ formulas:[R`\frac xa+\frac yb+\frac zc=1`],
+ steps:[
+  R`Плоскость отсекает на осях отрезки $a,b,c$ (могут быть отрицательными), то есть проходит через $A(a,0,0)$, $B(0,b,0)$, $C(0,0,c)$.`,
+  R`Подставляем в уравнение по трём точкам, $M_1=A$: $\begin{vmatrix}x-a&y&z\\-a&b&0\\-a&0&c\end{vmatrix}=0$.`,
+  R`Раскрываем по первой строке: $(x-a)bc+y\,ac+z\,ab=0$, то есть $bc\,x+ac\,y+ab\,z=abc$.`,
+  R`Делим на $abc$ (все числа ненулевые): $\dfrac xa+\dfrac yb+\dfrac zc=1$. Проверка: $A$ даёт $a/a=1$, аналогично $B$ и $C$.`],
+ widget:'planeThree',
+ q:'Как из $Ax+By+Cz+D=0$ получить отрезки?',a:R`Перенести $D$ вправо и разделить на $-D$: $a=-D/A$, $b=-D/B$, $c=-D/C$ (при $A,B,C,D\ne0$).`},
+
+{id:'s5',part:'space',n:5,short:'Две плоскости',
+ title:'Взаимное расположение двух плоскостей',
+ hook:R`Всё определяют нормали $n_1$ и $n_2$: параллельны, перпендикулярны или нет, и угол между ними.`,
+ formulas:[R`\pi_1\parallel\pi_2\iff\frac{A_1}{A_2}=\frac{B_1}{B_2}=\frac{C_1}{C_2}\ne\frac{D_1}{D_2}`,R`\pi_1=\pi_2\iff\frac{A_1}{A_2}=\frac{B_1}{B_2}=\frac{C_1}{C_2}=\frac{D_1}{D_2}`,R`\pi_1\perp\pi_2\iff A_1A_2+B_1B_2+C_1C_2=0`,R`\cos\varphi=\frac{|A_1A_2+B_1B_2+C_1C_2|}{\sqrt{A_1^2+B_1^2+C_1^2}\sqrt{A_2^2+B_2^2+C_2^2}}`],
+ steps:[
+  R`Три случая (рисунок): плоскости пересекаются по прямой; параллельны; совпадают. Нормали $n_1=(A_1,B_1,C_1)$, $n_2=(A_2,B_2,C_2)$.`,
+  R`**Параллельность:** $\pi_1\parallel\pi_2\iff n_1\parallel n_2\iff\frac{A_1}{A_2}=\frac{B_1}{B_2}=\frac{C_1}{C_2}=\lambda$. Чтобы не совпадали, дополнительно $D_1/D_2\ne\lambda$.`,
+  R`**Совпадение.** Плоскости совпадают $\iff$ есть общая точка $M_0$ при коллинеарных нормалях. Вычтем из первого равенства $A_1x_0+B_1y_0+C_1z_0+D_1=0$ второе, умноженное на $\lambda$: $(A_1-\lambda A_2)x_0+(B_1-\lambda B_2)y_0+(C_1-\lambda C_2)z_0+(D_1-\lambda D_2)=0$. Три скобки равны нулю, значит $D_1=\lambda D_2$. Обратно: при пропорциональных уравнениях они задают одно множество.`,
+  R`**Перпендикулярность:** $\pi_1\perp\pi_2\iff n_1\perp n_2\iff(n_1,n_2)=0$.`,
+  R`**Угол** между плоскостями равен углу между нормалями: $\cos\varphi=\dfrac{|(n_1,n_2)|}{|n_1||n_2|}$.`,
+  R`**Пересечение.** Если $n_1\nparallel n_2$, плоскости пересекаются по прямой с направляющим вектором $p=n_1\times n_2$.`],
+ widget:'planePair',
+ q:'Как проверить, что плоскости совпадают?',a:R`Все четыре отношения $A_1/A_2=B_1/B_2=C_1/C_2=D_1/D_2$ равны.`},
+
+{id:'s7',part:'space',n:7,short:'Неполные уравнения',
+ title:'Неполные уравнения плоскости (таблица и рисунки)',
+ hook:R`Нулевой коэффициент при переменной: нормаль перпендикулярна этой оси, значит плоскость параллельна ей. Ещё $D=0$: плоскость содержит начало, а значит проходит через ось.`,
+ formulas:[R`Ax+By+Cz+D=0,\qquad N=(A,B,C)`],
+ table:{head:['Условие','Уравнение','Плоскость'],rows:[
+  [R`$D=0$`,R`$Ax+By+Cz=0$`,'проходит через начало координат'],
+  [R`$A=0$`,R`$By+Cz+D=0$`,R`параллельна оси $Ox$`],
+  [R`$B=0$`,R`$Ax+Cz+D=0$`,R`параллельна оси $Oy$`],
+  [R`$C=0$`,R`$Ax+By+D=0$`,R`параллельна оси $Oz$`],
+  [R`$A=B=0$`,R`$Cz+D=0$`,R`параллельна плоскости $Oxy$`],
+  [R`$A=C=0$`,R`$By+D=0$`,R`параллельна плоскости $Oxz$`],
+  [R`$B=C=0$`,R`$Ax+D=0$`,R`параллельна плоскости $Oyz$`],
+  [R`$A=D=0$`,R`$By+Cz=0$`,R`проходит через ось $Ox$`],
+  [R`$B=D=0$`,R`$Ax+Cz=0$`,R`проходит через ось $Oy$`],
+  [R`$C=D=0$`,R`$Ax+By=0$`,R`проходит через ось $Oz$`],
+  [R`$A=B=D=0$`,R`$z=0$`,R`плоскость $Oxy$`],
+  [R`$A=C=D=0$`,R`$y=0$`,R`плоскость $Oxz$`],
+  [R`$B=C=D=0$`,R`$x=0$`,R`плоскость $Oyz$`]]},
+ steps:[
+  R`На рисунке к каждой строке: нарисуй оси, плоскость и нормаль $N$. При $A=0$ нормаль $N=(0,B,C)$ перпендикулярна $Ox$, поэтому плоскость параллельна $Ox$.`,
+  R`При $A=B=0$ нормаль $N=(0,0,C)$ вдоль $Oz$, плоскость горизонтальна: $z=-D/C$.`,
+  R`Если ещё $D=0$, то начало $O$ лежит в плоскости. Плоскость, параллельная оси и содержащая её точку, содержит и всю ось.`],
+ widget:'cases3',
+ q:'Что за плоскость $By+Cz=0$?',a:R`$A=D=0$: плоскость проходит через ось $Ox$.`},
+
+{id:'s8',part:'space',n:8,short:'Расстояние до плоскости',
+ title:'Расстояние от точки до плоскости (вывод)',
+ hook:R`Перпендикуляр к плоскости параллелен нормали, поэтому скалярное произведение с нормалью выдаёт длину.`,
+ formulas:[R`\rho(M_0,\pi)=\frac{|Ax_0+By_0+Cz_0+D|}{\sqrt{A^2+B^2+C^2}}`],
+ steps:[
+  R`Дано: $M_0(x_0,y_0,z_0)\notin\pi$, $\pi:\ Ax+By+Cz+D=0$. Опускаем перпендикуляр на $\pi$, пусть $M_1(x_1,y_1,z_1)$ — его основание. Тогда $\rho=|\overrightarrow{M_1M_0}|$.`,
+  R`$\overrightarrow{M_1M_0}\perp\pi$, значит $\overrightarrow{M_1M_0}\parallel n$ и $(\overrightarrow{M_1M_0},n)=\pm|\overrightarrow{M_1M_0}|\cdot|n|$ (знак зависит от направления).`,
+  R`Отсюда $\rho=\dfrac{|(\overrightarrow{M_1M_0},n)|}{|n|}$. В координатах: $(\overrightarrow{M_1M_0},n)=A(x_0-x_1)+B(y_0-y_1)+C(z_0-z_1)=Ax_0+By_0+Cz_0-(Ax_1+By_1+Cz_1)$.`,
+  R`$M_1\in\pi$, поэтому $Ax_1+By_1+Cz_1=-D$. Подставляем: числитель $|Ax_0+By_0+Cz_0+D|$, знаменатель $|n|=\sqrt{A^2+B^2+C^2}$.`],
+ widget:'pointPlane',
+ q:'Чему равно расстояние до плоскости, если точка на ней?',a:R`Ноль: числитель обращается в нуль, так как координаты точки удовлетворяют уравнению.`},
+
+{id:'s9',part:'space',n:9,short:'Прямая: точка и вектор',
+ title:'Прямая через точку $M_0$ в направлении вектора $p$. Векторное, параметрическое и каноническое уравнения',
+ hook:R`Один вектор нормали прямую в пространстве не задаёт, поэтому используем направляющий вектор.`,
+ formulas:[R`r=r_0+t\,p`,R`\begin{cases}x=x_0+\alpha t\\ y=y_0+\beta t\\ z=z_0+\gamma t\end{cases}`,R`\frac{x-x_0}{\alpha}=\frac{y-y_0}{\beta}=\frac{z-z_0}{\gamma}`],
+ steps:[
+  R`Дано: $M_0(x_0,y_0,z_0)\in l$, $p=(\alpha,\beta,\gamma)\parallel l$, $p\ne0$. Через точку перпендикулярно вектору проходит бесконечно много прямых, поэтому нормалью прямую не задать.`,
+  R`**Векторное.** $M(x,y,z)\in l\iff\overrightarrow{M_0M}\parallel p\iff\exists t:\ \overrightarrow{M_0M}=t\,p$, $t\in(-\infty,+\infty)$.`,
+  R`**Параметрическое.** В координатах: $x-x_0=\alpha t,\ y-y_0=\beta t,\ z-z_0=\gamma t$.`,
+  R`**Каноническое.** Выразим $t$ из каждого равенства и приравняем: $\dfrac{x-x_0}{\alpha}=\dfrac{y-y_0}{\beta}=\dfrac{z-z_0}{\gamma}$. Нулевой знаменатель означает нулевой числитель.`],
+ q:'Почему нельзя задать прямую в пространстве одним вектором нормали?',a:R`Перпендикулярно данному вектору через точку проходит бесконечно много прямых (целая плоскость).`},
+
+{id:'s12',part:'space',n:12,short:'Прямая через две точки',
+ title:'Уравнение прямой в пространстве, проходящей через две заданные точки',
+ hook:R`Вектор $\overrightarrow{M_1M_2}$ и есть направляющий.`,
+ formulas:[R`\frac{x-x_1}{x_2-x_1}=\frac{y-y_1}{y_2-y_1}=\frac{z-z_1}{z_2-z_1}`],
+ steps:[
+  R`Дано: $M_1(x_1,y_1,z_1),\ M_2(x_2,y_2,z_2)\in l$, $M_1\ne M_2$.`,
+  R`Направляющий вектор $p=\overrightarrow{M_1M_2}=(x_2-x_1,\,y_2-y_1,\,z_2-z_1)\ne0$ лежит на $l$.`,
+  R`Подставляем в каноническое уравнение с точкой $M_1$. Параметрически: $x=x_1+t(x_2-x_1)$ и так далее; $t=0$ даёт $M_1$, $t=1$ даёт $M_2$.`],
+ q:'Какому значению параметра соответствует $M_2$?',a:R`$t=1$ (при $t=0$ получаем $M_1$).`},
+
+{id:'s13',part:'space',n:13,short:'Общее уравнение прямой',
+ title:'Общее уравнение прямой в пространстве. Переход к каноническому и параметрическому виду',
+ hook:R`Прямая как пересечение двух плоскостей. Нужны одна её точка и направляющий вектор $p=n_1\times n_2$.`,
+ formulas:[R`\begin{cases}A_1x+B_1y+C_1z+D_1=0\\ A_2x+B_2y+C_2z+D_2=0\end{cases}`,R`p=n_1\times n_2=\begin{vmatrix}i&j&k\\A_1&B_1&C_1\\A_2&B_2&C_2\end{vmatrix}`],
+ steps:[
+  R`Плоскости должны быть непараллельны (иначе системе не соответствует прямая).`,
+  R`**Точка.** Одну координату задаём произвольно (например $z=0$) и решаем систему для двух других. Получаем $M_1(x_1,y_1,z_1)$.`,
+  R`**Направление.** Прямая лежит в обеих плоскостях, значит перпендикулярна обеим нормалям: $p=n_1\times n_2$.`,
+  R`Записываем каноническое $\dfrac{x-x_1}{\alpha}=\dfrac{y-y_1}{\beta}=\dfrac{z-z_1}{\gamma}$, приравняв дроби к $t$, получаем параметрическое.`,
+  R`**Пример из лекции.** $x+y+3z+2=0$, $x-y+2z+1=0$. При $z=0$: $x=-1{,}5$, $y=-0{,}5$. $p=(1,1,3)\times(1,-1,2)=(5,1,-2)$ (в лекции взят противоположный вектор). Каноническое: $\frac{x+1{,}5}{5}=\frac{y+0{,}5}{1}=\frac{z}{-2}$.`],
+ widget:'lineFromPlanes',
+ q:'Почему $p=n_1\times n_2$?',a:R`Прямая лежит в обеих плоскостях, значит перпендикулярна обеим нормалям, а векторное произведение перпендикулярно обоим множителям.`},
+
+{id:'s14',part:'space',n:14,short:'Две прямые',
+ title:'Взаимное расположение двух прямых в пространстве',
+ hook:R`Смотри на три вектора $\overrightarrow{M_1M_2}$, $p_1$, $p_2$: лежат ли они в одной плоскости и сколько у них независимых направлений.`,
+ formulas:[R`\Delta=\det\begin{pmatrix}x_2-x_1&y_2-y_1&z_2-z_1\\ \alpha_1&\beta_1&\gamma_1\\ \alpha_2&\beta_2&\gamma_2\end{pmatrix}=(\overrightarrow{M_1M_2},p_1,p_2)`,R`\cos\varphi=\frac{|\alpha_1\alpha_2+\beta_1\beta_2+\gamma_1\gamma_2|}{|p_1|\,|p_2|}`,R`\rho_{\parallel}=\frac{|\overrightarrow{M_1M_2}\times p|}{|p|},\qquad\rho_{\text{скр}}=\frac{|(\overrightarrow{M_1M_2},p_1,p_2)|}{|p_1\times p_2|}`],
+ table:{head:['Случай','Условие','Почему'],rows:[
+  ['Пересекаются',R`$\Delta=0$ и $p_1\nparallel p_2$`,'три вектора компланарны, прямые в одной плоскости и не параллельны'],
+  ['Скрещиваются',R`$\Delta\ne0$`,'векторы не компланарны, прямые в разных плоскостях'],
+  ['Параллельны',R`$\operatorname{rang}A=2$, $p_1\parallel p_2$`,R`$p_1,p_2$ коллинеарны, а $\overrightarrow{M_1M_2}$ им нет, первая строка матрицы непропорциональна остальным`],
+  ['Совпадают',R`$\operatorname{rang}A=1$`,'все три вектора коллинеарны, все строки пропорциональны']]},
+ steps:[
+  R`Прямые $l_1$: $M_1,p_1$ и $l_2$: $M_2,p_2$. Составим матрицу $A$ из строк $\overrightarrow{M_1M_2},p_1,p_2$ и $\Delta=\det A$. На рисунке: пересекающиеся (в одной плоскости), скрещивающиеся (в разных), параллельные, совпадающие.`,
+  R`**Угол** — один из двух смежных углов между прямыми, проведёнными параллельно данным через какую-нибудь точку. Он считается по формуле с $p_1,p_2$ (для скрещивающихся то же самое).`,
+  R`**Расстояние между параллельными:** высота параллелограмма на векторах $\overrightarrow{M_1M_2}$ и $p$: площадь делить на основание.`,
+  R`**Расстояние между скрещивающимися.** Через $l_1$ проводим $\pi_1\parallel l_2$, через $l_2$ — $\pi_2\parallel l_1$. Общий перпендикуляр прямых — общий перпендикуляр плоскостей, и его длина равна высоте параллелепипеда на $p_1,p_2,\overrightarrow{M_1M_2}$: $h=V/S$, где $V=|(\overrightarrow{M_1M_2},p_1,p_2)|$, $S=|p_1\times p_2|$.`,
+  R`**Расстояние от точки $M_1$ до прямой** $M_0+tp$: высота параллелограмма на $\overrightarrow{M_0M_1}$ и $p$, то есть $\dfrac{|\overrightarrow{M_0M_1}\times p|}{|p|}$.`],
+ widget:'lineLine',
+ q:'Как отличить пересекающиеся прямые от скрещивающихся?',a:R`Смешанное произведение $(\overrightarrow{M_1M_2},p_1,p_2)$: нуль (и $p_1\nparallel p_2$) — пересекаются, ненуль — скрещиваются.`}
+];
+const PART={plane:'Прямая на плоскости',space:'Плоскость и прямая в пространстве'};
+
+/* ---------- утилиты ---------- */
+const $=s=>document.querySelector(s);
+const NS='http://www.w3.org/2000/svg';
+function el(tag,attrs,html){const e=document.createElement(tag);if(attrs)for(const k in attrs)e.setAttribute(k,attrs[k]);if(html!=null)e.innerHTML=html;return e}
+function sv(tag,attrs){const e=document.createElementNS(NS,tag);if(attrs)for(const k in attrs)e.setAttribute(k,attrs[k]);return e}
+function math(root){if(window.renderMathInElement)renderMathInElement(root,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false})}
+function tx(target,s,disp){try{katex.render(s,target,{displayMode:!!disp,throwOnError:false})}catch(e){target.textContent=s}}
+const rd=n=>{const r=Math.round(n*10000)/10000;return Object.is(r,-0)?0:r};
+const ft=n=>isFinite(n)?String(rd(n)):'?';
+function lin(cs,vs){let s='';cs.forEach((c,i)=>{c=rd(c);if(c===0)return;const a=Math.abs(c),co=(a===1&&vs[i])?'':ft(a),t=co+vs[i];s+=!s?((c<0?'-':'')+t):((c<0?'-':'+')+t)});return s||'0'}
+function shift(v,c){c=rd(c);return c===0?v:(c>0?v+'-'+ft(c):v+'+'+ft(-c))}
+function md(s){return s.replace(/\*\*(.+?)\*\*/g,'<b>$1</b>')}
+function row(out,label){const r=el('div',{class:'row'},'<small>'+label+'</small><span></span>');out.appendChild(r);return r.querySelector('span')}
+function numField(box,label,val,on){const l=el('label',null,label);const i=el('input',{type:'number',step:'any',value:val});i.addEventListener('input',on);l.appendChild(i);box.appendChild(l);return i}
+const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+const nrm=a=>Math.sqrt(dot(a,a));
+const EPS=1e-9;
+
+/* ---------- состояние и прогресс ---------- */
+let known=new Set();
+try{known=new Set(JSON.parse(localStorage.getItem('kolok1-known')||'[]'))}catch(e){}
+function saveKnown(){try{localStorage.setItem('kolok1-known',JSON.stringify([...known]))}catch(e){}}
+function updProg(){$('#pcount').textContent=known.size;$('#pbar').style.width=(known.size/T.length*100)+'%'}
+
+/* ---------- виджеты ---------- */
+function dragPoints(svg,pts,sx,sy,inv,onMove,snap){
+  let cur=null;
+  pts.forEach(p=>{p.node.addEventListener('pointerdown',e=>{cur=p;p.node.setPointerCapture(e.pointerId);e.preventDefault()})});
+  svg.addEventListener('pointermove',e=>{if(!cur)return;const r=svg.getBoundingClientRect(),vb=svg.viewBox.baseVal;const px=(e.clientX-r.left)/r.width*vb.width,py=(e.clientY-r.top)/r.height*vb.height;let x=inv.x(px),y=inv.y(py);if(snap){x=Math.round(x/snap)*snap;y=Math.round(y/snap)*snap}x=Math.max(-6.5,Math.min(6.5,x));y=Math.max(-6.5,Math.min(6.5,y));cur.x=x;cur.y=y;onMove()});
+  const end=()=>{cur=null};svg.addEventListener('pointerup',end);svg.addEventListener('pointercancel',end);
+}
+function grid2d(svg,S,O){
+  for(let i=-7;i<=7;i++){const a=O+i*S;svg.appendChild(sv('line',{x1:a,y1:0,x2:a,y2:2*O,stroke:'var(--line)','stroke-width':i%1===0?1:.5}));svg.appendChild(sv('line',{x1:0,y1:a,x2:2*O,y2:a,stroke:'var(--line)','stroke-width':1}))}
+  svg.appendChild(sv('line',{x1:0,y1:O,x2:2*O,y2:O,stroke:'var(--muted)','stroke-width':1.6}));
+  svg.appendChild(sv('line',{x1:O,y1:0,x2:O,y2:2*O,stroke:'var(--muted)','stroke-width':1.6}));
+  const lx=sv('text',{x:2*O-14,y:O-6,fill:'var(--muted)','font-size':13});lx.textContent='x';svg.appendChild(lx);
+  const ly=sv('text',{x:O+6,y:14,fill:'var(--muted)','font-size':13});ly.textContent='y';svg.appendChild(ly);
+}
+const W={};
+
+W.lineLab=function(box){
+  const S=30,O=210;
+  const A={x:-3,y:-1},B={x:2,y:3},M={x:3,y:-2};
+  const lab=el('div',{class:'lab two'});const svg=sv('svg',{viewBox:'0 0 420 420','aria-label':'Чертёж прямой'});
+  grid2d(svg,S,O);
+  const sx=x=>O+x*S,sy=y=>O-y*S,ix=px=>(px-O)/S,iy=py=>(O-py)/S;
+  const line=sv('line',{stroke:'var(--accent)','stroke-width':3,'stroke-linecap':'round'});
+  const perp=sv('line',{stroke:'var(--teal)','stroke-width':2,'stroke-dasharray':'5 4'});
+  const foot=sv('circle',{r:4,fill:'var(--teal)'});
+  svg.append(line,perp,foot);
+  function pt(p,c,name){const g=sv('g',{class:'hand'});const ring=sv('circle',{r:16,fill:'transparent'});const dotc=sv('circle',{r:7,fill:c,stroke:'var(--card)','stroke-width':2});const t=sv('text',{'font-size':14,'font-weight':600,fill:c});t.textContent=name;g.append(ring,dotc,t);svg.appendChild(g);p.node=g;p.t=t;p.d=dotc;return p}
+  pt(A,'var(--ink)','A');pt(B,'var(--ink)','B');pt(M,'var(--teal)','M');
+  const out=el('div',{class:'out'});
+  const r1=row(out,'Направляющий вектор p = AB'),r2=row(out,'Каноническое'),r3=row(out,'Общее'),r4=row(out,'В отрезках'),r5=row(out,'Расстояние от M до прямой'),r6=row(out,'Отклонение δ точки M');
+  const nt=el('p',{class:'note'},'Потяни за точки A, B и M. Координаты округляются до 0,5.');
+  lab.append(svg,el('div',{style:'display:grid;gap:10px;min-width:0'}));lab.lastChild.append(out,nt);box.appendChild(lab);
+  function upd(){
+    for(const p of [A,B,M]){p.node.setAttribute('transform','translate('+sx(p.x)+','+sy(p.y)+')');p.t.setAttribute('x',10);p.t.setAttribute('y',-10)}
+    const px=B.x-A.x,py=B.y-A.y;
+    if(px===0&&py===0){line.setAttribute('opacity',0);perp.setAttribute('opacity',0);foot.setAttribute('opacity',0);for(const r of [r1,r2,r3,r4,r5,r6])r.textContent='A и B совпали, прямой нет';return}
+    line.setAttribute('opacity',1);perp.setAttribute('opacity',1);foot.setAttribute('opacity',1);
+    const k=40;line.setAttribute('x1',sx(A.x-px*k));line.setAttribute('y1',sy(A.y-py*k));line.setAttribute('x2',sx(A.x+px*k));line.setAttribute('y2',sy(A.y+py*k));
+    tx(r1,'p=('+ft(px)+',\\,'+ft(py)+')');
+    if(px===0)tx(r2,'x='+ft(A.x));else if(py===0)tx(r2,'y='+ft(A.y));else tx(r2,'\\frac{'+shift('x',A.x)+'}{'+ft(px)+'}=\\frac{'+shift('y',A.y)+'}{'+ft(py)+'}');
+    const a=py,b=-px,c=-a*A.x-b*A.y;
+    tx(r3,lin([a,b,c],['x','y',''])+'=0');
+    if(rd(a)!==0&&rd(b)!==0&&rd(c)!==0)tx(r4,'\\frac{x}{'+ft(-c/a)+'}+\\frac{y}{'+ft(-c/b)+'}=1');else r4.textContent=rd(c)===0?'прямая проходит через начало, отрезков нет':'прямая параллельна оси, один отрезок не существует';
+    const val=a*M.x+b*M.y+c,L=Math.hypot(a,b),h=Math.abs(val)/L;
+    tx(r5,'h=\\frac{|'+ft(a)+'\\cdot'+ft(M.x)+(b<0?'':'+')+ft(b)+'\\cdot'+ft(M.y)+(c<0?'':'+')+ft(c)+'|}{\\sqrt{'+ft(a*a+b*b)+'}}='+ft(h));
+    const sg=rd(c)>0?-1:1,dl=val*sg/L;tx(r6,'\\delta='+ft(dl)+(rd(dl)===0?'\\ (M\\in l)':rd(dl)>0?'\\ (\\text{начало по другую сторону})':'\\ (\\text{начало по ту же сторону})'));
+    const t=-(a*M.x+b*M.y+c)/(L*L),fx=M.x+a*t,fy=M.y+b*t;
+    perp.setAttribute('x1',sx(M.x));perp.setAttribute('y1',sy(M.y));perp.setAttribute('x2',sx(fx));perp.setAttribute('y2',sy(fy));foot.setAttribute('cx',sx(fx));foot.setAttribute('cy',sy(fy));
+  }
+  dragPoints(svg,[A,B,M],sx,sy,{x:ix,y:iy},upd,.5);upd();
+};
+
+W.polar=function(box){
+  const S=30,O=210,P={x:3,y:2};
+  const lab=el('div',{class:'lab two'});const svg=sv('svg',{viewBox:'0 0 420 420','aria-label':'Полярные координаты'});
+  grid2d(svg,S,O);
+  for(let r=1;r<=6;r++)svg.appendChild(sv('circle',{cx:O,cy:O,r:r*S,fill:'none',stroke:'var(--line)','stroke-dasharray':'3 4'}));
+  const ray=sv('line',{x1:O,y1:O,stroke:'var(--accent)','stroke-width':3,'stroke-linecap':'round'}),arc=sv('path',{fill:'none',stroke:'var(--teal)','stroke-width':2.5});
+  svg.append(ray,arc);
+  const g=sv('g',{class:'hand'});g.append(sv('circle',{r:16,fill:'transparent'}),sv('circle',{r:7,fill:'var(--accent)',stroke:'var(--card)','stroke-width':2}));svg.appendChild(g);P.node=g;
+  const out=el('div',{class:'out'});const r1=row(out,'Полярные координаты'),r2=row(out,'Угол φ'),r3=row(out,'Декартовы из полярных');
+  const ctr=el('div',null);const nt=el('p',{class:'note'},'Потяни точку. Угол считается в диапазоне (−π, π] по паре cos φ = x/r, sin φ = y/r.');
+  ctr.append(out,nt);lab.append(svg,ctr);box.appendChild(lab);
+  function upd(){
+    P.node.setAttribute('transform','translate('+(O+P.x*S)+','+(O-P.y*S)+')');
+    ray.setAttribute('x2',O+P.x*S);ray.setAttribute('y2',O-P.y*S);
+    const r=Math.hypot(P.x,P.y);
+    if(r===0){tx(r1,'r=0');r2.textContent='угол не определён';r3.textContent='';arc.setAttribute('d','');return}
+    const phi=Math.atan2(P.y,P.x);
+    tx(r1,'r=\\sqrt{'+ft(P.x)+'^2+'+ft(P.y)+'^2}='+ft(r));
+    tx(r2,'\\cos\\varphi='+ft(P.x/r)+',\\ \\sin\\varphi='+ft(P.y/r)+',\\ \\varphi='+ft(phi)+'\\text{ рад}='+ft(phi*180/Math.PI)+'^\\circ');
+    tx(r3,'x='+ft(r)+'\\cos\\varphi='+ft(r*Math.cos(phi))+',\\ y='+ft(r)+'\\sin\\varphi='+ft(r*Math.sin(phi)));
+    const rr=34,ex=O+rr*Math.cos(phi),ey=O-rr*Math.sin(phi);arc.setAttribute('d','M '+(O+rr)+' '+O+' A '+rr+' '+rr+' 0 '+(Math.abs(phi)>Math.PI?1:0)+' '+(phi>=0?0:1)+' '+ex+' '+ey);
+  }
+  dragPoints(svg,[P],null,null,{x:px=>(px-O)/S,y:py=>(O-py)/S},upd,.5);upd();
+};
+
+function cases(box,dim){
+  const names=dim===2?['A','B','C']:['A','B','C','D'];const lab=el('div',{class:'lab'});
+  lab.appendChild(el('p',{class:'note'},'Отметь, какие коэффициенты равны нулю, и посмотри, что получится.'));
+  const chips=el('div',{class:'chips'});const boxes=names.map(n=>{const l=el('label',{class:'chip'});const c=el('input',{type:'checkbox'});l.append(c,document.createTextNode(n+' = 0'));chips.appendChild(l);c.addEventListener('change',upd);return c});
+  const out=el('div',{class:'out'});const r1=row(out,'Уравнение'),r2=row(out,'Что это');lab.append(chips,out);box.appendChild(lab);
+  function upd(){
+    const z=boxes.map(b=>b.checked);const vs=dim===2?['x','y','']:['x','y','z',''];
+    const cs=z.map(v=>v?0:1);const s=lin(cs.map(c=>c),vs.map((v,i)=>v?v:'')).replace(/(^|[+-])(\d*)x/,'$1$2x');
+    const parts=[];names.forEach((n,i)=>{if(!z[i])parts.push(n+(vs[i]||''))});
+    tx(r1,(parts.join('+')||'0')+'=0');
+    let t='';
+    if(dim===2){const [a,b,c]=z;
+      if(a&&b)t='Так нельзя: нормаль (0, 0) не задаёт направление. Прямой нет.';
+      else if(a)t=c?'y = 0, сама ось Ox.':'Прямая, параллельная оси Ox (горизонтальная).';
+      else if(b)t=c?'x = 0, сама ось Oy.':'Прямая, параллельная оси Oy (вертикальная).';
+      else t=c?'Прямая через начало координат.':'Общий случай. Отрезки на осях: a = −C/A, b = −C/B.';
+    }else{const [a,b,c,d]=z;const k=[a,b,c].filter(Boolean).length;
+      if(k===3)t='Так нельзя: нормаль нулевая. Плоскости нет.';
+      else if(k===2){const ax=!a?'x':!b?'y':'z';const pl=ax==='x'?'Oyz':ax==='y'?'Oxz':'Oxy';t=d?'Это координатная плоскость '+pl+'.':'Плоскость, параллельная плоскости '+pl+'.'}
+      else if(k===1){const ax=a?'Ox':b?'Oy':'Oz';t=d?'Плоскость проходит через ось '+ax+'.':'Плоскость, параллельная оси '+ax+'.'}
+      else t=d?'Плоскость через начало координат.':'Общий случай. Отрезки: a = −D/A, b = −D/B, c = −D/C.';}
+    r2.textContent=t;
+  }
+  upd();
+}
+W.cases2=b=>cases(b,2);W.cases3=b=>cases(b,3);
+
+W.planeThree=function(box){
+  const lab=el('div',{class:'lab'});const inp=el('div',{class:'inputs'});
+  const P=[[1,0,0],[0,2,0],[0,0,3]],F=[];
+  P.forEach((p,i)=>{inp.appendChild(el('div',{class:'gl'},'Точка M'+(i+1)));F.push(['x','y','z'].map((n,j)=>numField(inp,n+(i+1),p[j],upd)))});
+  const out=el('div',{class:'out'});const r1=row(out,'Нормаль N = M₁M₂ × M₁M₃'),r2=row(out,'Общее уравнение'),r3=row(out,'В отрезках');
+  lab.append(el('p',{class:'note'},'Введи три точки. Пример по умолчанию: точки на осях (1,0,0), (0,2,0), (0,0,3).'),inp,out);box.appendChild(lab);
+  function upd(){
+    const m=F.map(r=>r.map(i=>parseFloat(i.value)||0));
+    const u=[m[1][0]-m[0][0],m[1][1]-m[0][1],m[1][2]-m[0][2]],v=[m[2][0]-m[0][0],m[2][1]-m[0][1],m[2][2]-m[0][2]];const n=cross(u,v);
+    if(nrm(n)<EPS){tx(r1,'N=0');r2.textContent='Точки на одной прямой, плоскость не определена.';r3.textContent='';return}
+    const d=-dot(n,m[0]);tx(r1,'N=('+n.map(ft).join(',\\,')+')');tx(r2,lin([n[0],n[1],n[2],d],['x','y','z',''])+'=0');
+    if(n.every(c=>rd(c)!==0)&&rd(d)!==0)tx(r3,'\\frac{x}{'+ft(-d/n[0])+'}+\\frac{y}{'+ft(-d/n[1])+'}+\\frac{z}{'+ft(-d/n[2])+'}=1');else r3.textContent='Плоскость параллельна оси или проходит через начало, форма «в отрезках» не применима.';
+  }
+  upd();
+};
+
+W.planePair=function(box){
+  const lab=el('div',{class:'lab'});const inp=el('div',{class:'inputs'});const D=[[2,-1,1,3],[1,2,0,-5]],F=[];
+  D.forEach((p,i)=>{inp.appendChild(el('div',{class:'gl'},'Плоскость π'+(i+1)+': Ax+By+Cz+D=0'));F.push(['A','B','C','D'].map((n,j)=>numField(inp,n+(i+1),p[j],upd)))});
+  const out=el('div',{class:'out'});const r1=row(out,'Вывод'),r2=row(out,'Скалярное произведение нормалей'),r3=row(out,'Угол между плоскостями'),r4=row(out,'Направляющий вектор линии пересечения');
+  lab.append(inp,out);box.appendChild(lab);
+  function upd(){
+    const m=F.map(r=>r.map(i=>parseFloat(i.value)||0)),n1=m[0].slice(0,3),n2=m[1].slice(0,3);
+    if(nrm(n1)<EPS||nrm(n2)<EPS){r1.textContent='У плоскости нулевая нормаль.';r2.textContent=r3.textContent=r4.textContent='';return}
+    const c=cross(n1,n2),dt=dot(n1,n2);
+    tx(r2,'A_1A_2+B_1B_2+C_1C_2='+ft(dt));
+    if(nrm(c)<EPS){const q=[m[0][0]*m[1][3]-m[1][0]*m[0][3],m[0][1]*m[1][3]-m[1][1]*m[0][3],m[0][2]*m[1][3]-m[1][2]*m[0][3]];
+      const same=q.every(x=>Math.abs(x)<1e-9);r1.innerHTML='<span class="verdict">'+(same?'Плоскости совпадают.':'Плоскости параллельны и не совпадают.')+'</span>';tx(r3,'0^\\circ');r4.textContent='Прямой пересечения нет.';return}
+    const ang=Math.acos(Math.min(1,Math.abs(dt)/(nrm(n1)*nrm(n2))))*180/Math.PI;
+    r1.innerHTML='<span class="verdict">'+(Math.abs(dt)<1e-9?'Плоскости перпендикулярны и пересекаются по прямой.':'Плоскости пересекаются по прямой.')+'</span>';
+    tx(r3,'\\cos\\varphi='+ft(Math.abs(dt)/(nrm(n1)*nrm(n2)))+',\\ \\varphi='+ft(ang)+'^\\circ');tx(r4,'p=n_1\\times n_2=('+c.map(ft).join(',\\,')+')');
+  }
+  upd();
+};
+
+W.pointPlane=function(box){
+  const lab=el('div',{class:'lab'});const inp=el('div',{class:'inputs'});inp.appendChild(el('div',{class:'gl'},'Плоскость Ax+By+Cz+D=0'));
+  const pl=[1,2,2,-3].map((v,i)=>numField(inp,['A','B','C','D'][i],v,upd));inp.appendChild(el('div',{class:'gl'},'Точка M₀'));
+  const pt=[1,2,3].map((v,i)=>numField(inp,['x₀','y₀','z₀'][i],v,upd));
+  const out=el('div',{class:'out'});const r1=row(out,'Подстановка'),r2=row(out,'Расстояние');lab.append(inp,out);box.appendChild(lab);
+  function upd(){
+    const p=pl.map(i=>parseFloat(i.value)||0),q=pt.map(i=>parseFloat(i.value)||0),L=Math.sqrt(p[0]**2+p[1]**2+p[2]**2);
+    if(L<EPS){r1.textContent='Нормаль нулевая.';r2.textContent='';return}
+    const s=p[0]*q[0]+p[1]*q[1]+p[2]*q[2]+p[3];
+    tx(r1,ft(p[0])+'\\cdot'+ft(q[0])+'+'+ft(p[1])+'\\cdot'+ft(q[1])+'+'+ft(p[2])+'\\cdot'+ft(q[2])+'+'+ft(p[3])+'='+ft(s));
+    tx(r2,'\\rho=\\frac{|'+ft(s)+'|}{\\sqrt{'+ft(L*L)+'}}='+ft(Math.abs(s)/L)+(Math.abs(s)<EPS?'\\ (M_0\\in\\pi)':''));
+  }
+  upd();
+};
+
+W.lineFromPlanes=function(box){
+  const lab=el('div',{class:'lab'});const inp=el('div',{class:'inputs'});const D=[[1,1,3,2],[1,-1,2,1]],F=[];
+  D.forEach((p,i)=>{inp.appendChild(el('div',{class:'gl'},'Плоскость π'+(i+1)+': Ax+By+Cz+D=0'));F.push(['A','B','C','D'].map((n,j)=>numField(inp,n+(i+1),p[j],upd)))});
+  const out=el('div',{class:'out'});const r1=row(out,'Направляющий вектор p = n₁ × n₂'),r2=row(out,'Точка на прямой'),r3=row(out,'Каноническое'),r4=row(out,'Параметрическое');
+  lab.append(el('p',{class:'note'},'По умолчанию пример из лекции.'),inp,out);box.appendChild(lab);
+  function upd(){
+    const m=F.map(r=>r.map(i=>parseFloat(i.value)||0)),[A1,B1,C1,D1]=m[0],[A2,B2,C2,D2]=m[1];
+    const p=cross([A1,B1,C1],[A2,B2,C2]);
+    if(nrm(p)<EPS){r1.textContent='Плоскости параллельны или совпадают, прямой нет.';r2.textContent=r3.textContent=r4.textContent='';return}
+    tx(r1,'p=('+p.map(ft).join(',\\,')+')');
+    let x,y,z,zer;
+    if(Math.abs(p[2])>EPS){const d=A1*B2-A2*B1;x=(-D1*B2+D2*B1)/d;y=(-A1*D2+A2*D1)/d;z=0;zer='z=0'}
+    else if(Math.abs(p[1])>EPS){const d=A1*C2-A2*C1;x=(-D1*C2+D2*C1)/d;z=(-A1*D2+A2*D1)/d;y=0;zer='y=0'}
+    else{const d=B1*C2-B2*C1;y=(-D1*C2+D2*C1)/d;z=(-B1*D2+B2*D1)/d;x=0;zer='x=0'}
+    tx(r2,'\\text{при }'+zer+':\\ M_1('+ft(x)+';\\,'+ft(y)+';\\,'+ft(z)+')');
+    tx(r3,'\\frac{'+shift('x',x)+'}{'+ft(p[0])+'}=\\frac{'+shift('y',y)+'}{'+ft(p[1])+'}=\\frac{'+shift('z',z)+'}{'+ft(p[2])+'}');
+    const t=(v,x0,c)=>(rd(x0)===0?'':ft(x0))+(rd(c)===0?'':(rd(c)<0?'-':(rd(x0)===0?'':'+'))+(Math.abs(rd(c))===1?'':ft(Math.abs(c)))+'t');
+    const g=(x0,c)=>{let s='';if(rd(x0)!==0)s+=ft(x0);if(rd(c)!==0){s+=(rd(c)<0?'-':(s?'+':''))+(Math.abs(rd(c))===1?'':ft(Math.abs(c)))+'t'}return s||'0'};
+    tx(r4,'\\begin{cases}x='+g(x,p[0])+'\\\\ y='+g(y,p[1])+'\\\\ z='+g(z,p[2])+'\\end{cases}');
+  }
+  upd();
+};
+
+W.lineLine=function(box){
+  const lab=el('div',{class:'lab'});const inp=el('div',{class:'inputs'});const D=[[[0,0,0],[1,0,0]],[[0,1,1],[0,1,0]]],F=[];
+  D.forEach((p,i)=>{inp.appendChild(el('div',{class:'gl'},'Прямая l'+(i+1)+': точка M'+(i+1)+' и направляющий вектор p'+(i+1)));const a=['x','y','z'].map((n,j)=>numField(inp,n+(i+1),p[0][j],upd)),b=['α','β','γ'].map((n,j)=>numField(inp,n+(i+1),p[1][j],upd));F.push([a,b])});
+  const out=el('div',{class:'out'});const r1=row(out,'Вывод'),r2=row(out,'Смешанное произведение Δ'),r3=row(out,'Угол между прямыми'),r4=row(out,'Расстояние между прямыми');
+  lab.append(el('p',{class:'note'},'По умолчанию: прямые скрещиваются. Меняй числа и смотри, как меняется вывод.'),inp,out);box.appendChild(lab);
+  function upd(){
+    const g=i=>[F[i][0].map(x=>parseFloat(x.value)||0),F[i][1].map(x=>parseFloat(x.value)||0)];
+    const [M1,p1]=g(0),[M2,p2]=g(1);
+    if(nrm(p1)<EPS||nrm(p2)<EPS){r1.textContent='Направляющий вектор не может быть нулевым.';r2.textContent=r3.textContent=r4.textContent='';return}
+    const w=[M2[0]-M1[0],M2[1]-M1[1],M2[2]-M1[2]],c=cross(p1,p2),dl=dot(w,c);
+    tx(r2,'\\Delta=(\\overrightarrow{M_1M_2},p_1,p_2)='+ft(dl));
+    const ang=Math.acos(Math.min(1,Math.abs(dot(p1,p2))/(nrm(p1)*nrm(p2))))*180/Math.PI;tx(r3,'\\varphi='+ft(ang)+'^\\circ');
+    let v,d;
+    if(nrm(c)>EPS){if(Math.abs(dl)<1e-9){v='Пересекаются (Δ = 0, p₁ не параллелен p₂).';d='0'}else{v='Скрещиваются (Δ ≠ 0).';d='\\rho=\\frac{|'+ft(dl)+'|}{|p_1\\times p_2|}='+ft(Math.abs(dl)/nrm(c))}}
+    else{const wc=cross(w,p1);if(nrm(wc)>EPS){v='Параллельны (rang A = 2).';d='\\rho=\\frac{|\\overrightarrow{M_1M_2}\\times p_1|}{|p_1|}='+ft(nrm(wc)/nrm(p1))}else{v='Совпадают (rang A = 1).';d='0'}}
+    r1.innerHTML='<span class="verdict">'+v+'</span>';tx(r4,d);
+  }
+  upd();
+};
+
+/* ---------- отрисовка ---------- */
+function renderTopic(t){
+  const i=T.indexOf(t);const card=el('article',{class:'card'});
+  card.appendChild(el('div',{class:'eyebrow'},PART[t.part]+' · вопрос '+t.n));
+  card.appendChild(el('h2',null,t.title));
+  card.appendChild(el('p',{class:'hook'},'<b>Суть.</b> '+t.hook));
+  card.appendChild(el('div',{class:'h3'},'Главное'));
+  t.formulas.forEach(f=>{const b=el('div',{class:'fbox'});tx(b,f,true);card.appendChild(b)});
+  if(t.table){card.appendChild(el('div',{class:'h3'},'Таблица'));const w=el('div',{class:'tbl'});let h='<table><thead><tr>'+t.table.head.map(x=>'<th>'+x+'</th>').join('')+'</tr></thead><tbody>';t.table.rows.forEach(r=>{h+='<tr>'+r.map(x=>'<td>'+x+'</td>').join('')+'</tr>'});w.innerHTML=h+'</tbody></table>';card.appendChild(w)}
+  card.appendChild(el('div',{class:'h3'},'Вывод по шагам'));
+  const ol=el('ol',{class:'steps'});t.steps.forEach(s=>ol.appendChild(el('li',null,'<div>'+md(s)+'</div>')));card.appendChild(ol);
+  if(t.widget){card.appendChild(el('div',{class:'h3'},'Попробуй сам'));const b=el('div');card.appendChild(b);W[t.widget](b)}
+  if(t.traps){card.appendChild(el('div',{class:'h3'},'Где ошибаются'));const u=el('ul',{class:'traps'});t.traps.forEach(x=>u.appendChild(el('li',null,x)));card.appendChild(u)}
+  card.appendChild(el('div',{class:'h3'},'Проверь себя'));
+  const ck=el('div',{class:'check'});ck.appendChild(el('div',{class:'q'},t.q));const ans=el('div',{class:'a'},t.a);ans.hidden=true;const sb=el('button',{class:'btn ghost',style:'margin-top:10px'},'Показать ответ');sb.onclick=()=>{ans.hidden=!ans.hidden;sb.textContent=ans.hidden?'Показать ответ':'Скрыть ответ'};ck.append(sb,ans);card.appendChild(ck);
+  const foot=el('div',{class:'foot'});
+  const kb=el('button',{class:'btn'+(known.has(t.id)?' ok':' ghost')},known.has(t.id)?'✓ Знаю':'Отметить «знаю»');
+  kb.onclick=()=>{known.has(t.id)?known.delete(t.id):known.add(t.id);saveKnown();updProg();kb.className='btn'+(known.has(t.id)?' ok':' ghost');kb.textContent=known.has(t.id)?'✓ Знаю':'Отметить «знаю»';renderSide(t.id)};
+  const nav=el('div',{class:'grow'});
+  if(i>0){const a=el('a',{class:'btn ghost',href:'#'+T[i-1].id,style:'text-decoration:none'},'← Назад');nav.appendChild(a)}
+  if(i<T.length-1){const a=el('a',{class:'btn',href:'#'+T[i+1].id,style:'text-decoration:none'},'Дальше →');nav.appendChild(a)}
+  foot.append(kb,nav);card.appendChild(foot);
+  math(card);return card;
+}
+function renderSide(cur){
+  const side=$('#side');side.innerHTML='';
+  ['plane','space'].forEach(p=>{side.appendChild(el('div',{class:'grp'},PART[p]));const box=el('div',{class:'tiles'});
+    T.filter(t=>t.part===p).forEach(t=>{const a=el('a',{class:'tile'+(known.has(t.id)?' done':''),href:'#'+t.id},'<span class="n">'+t.n+'</span><span class="t">'+t.short+'</span>');if(t.id===cur)a.setAttribute('aria-current','page');box.appendChild(a)});side.appendChild(box)});
+}
+function renderCheat(){
+  const wrap=el('div');
+  ['plane','space'].forEach(p=>{wrap.appendChild(el('div',{class:'h3',style:'margin-top:0'},PART[p]));const g=el('div',{class:'cheat'});
+    T.filter(t=>t.part===p).forEach(t=>{const c=el('div',{class:'card'});c.appendChild(el('h3',null,'<span class="num">№'+t.n+'</span> '+t.short));t.formulas.forEach(f=>{const b=el('div',{class:'fbox'});tx(b,f,true);c.appendChild(b)});g.appendChild(c)});wrap.appendChild(g);wrap.appendChild(el('div',{style:'height:18px'}))});
+  return wrap;
+}
+let deck=[],di=0;
+function renderTrain(){
+  const card=el('article',{class:'card train'});
+  function show(){
+    const t=deck[di%deck.length];card.innerHTML='';
+    card.appendChild(el('div',{class:'eyebrow'},'Карточка '+((di%deck.length)+1)+' из '+deck.length+' · '+PART[t.part]));
+    card.appendChild(el('div',{class:'big'},t.q));
+    const a=el('div',{class:'check'},'<div class="q">'+t.a+'</div><p class="note" style="margin:8px 0 0;color:var(--muted)">Подробный вывод: вопрос '+t.n+' (<a href="#'+t.id+'">открыть</a>)</p>');a.hidden=true;
+    const b1=el('button',{class:'btn'},'Показать ответ');b1.onclick=()=>{a.hidden=false;b1.hidden=true;b2.hidden=false};
+    const b2=el('button',{class:'btn ghost'},'Следующая');b2.hidden=true;b2.onclick=()=>{di++;show()};
+    const row2=el('div',{style:'display:flex;gap:10px;margin-top:14px;flex-wrap:wrap'});row2.append(b1,b2);card.append(row2,el('div',{style:'height:14px'}),a);math(card);
+  }
+  deck=T.slice().sort(()=>Math.random()-.5);di=0;show();return card;
+}
+function route(){
+  const h=(location.hash||'#p1').slice(1);const main=$('#main');main.innerHTML='';
+  for(const k of ['topic','cheat','train'])$('#m-'+k).removeAttribute('aria-current');
+  if(h==='cheat'){$('#m-cheat').setAttribute('aria-current','page');$('#side').hidden=true;main.appendChild(renderCheat());return}
+  if(h==='train'){$('#m-train').setAttribute('aria-current','page');$('#side').hidden=true;main.appendChild(renderTrain());return}
+  const t=T.find(x=>x.id===h)||T[0];$('#m-topic').setAttribute('aria-current','page');$('#side').hidden=false;renderSide(t.id);main.appendChild(renderTopic(t));
+  if(window.scrollY>200)window.scrollTo({top:0});
+}
+window.addEventListener('hashchange',route);
+updProg();route();
+</script>
+</body>
+</html>
