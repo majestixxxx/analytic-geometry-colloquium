@@ -50,6 +50,7 @@ a{color:inherit}
   <a class="mode" id="m-topic" href="#p1">Вопросы</a>
   <a class="mode" id="m-cheat" href="#cheat">Шпаргалка</a>
   <a class="mode" id="m-train" href="#train">Тренировка</a>
+  <a class="mode" href="https://youtube.com/playlist?list=PLaX3n04-uUZoTu4DcD2Eqgq-h5wimh_uT" target="_blank" rel="noopener">Видео ↗</a>
 </nav>
 
 <style>
@@ -80,6 +81,11 @@ a{color:inherit}
 .card h2{font:700 clamp(20px,3vw,27px)/1.25 var(--display);letter-spacing:-.015em;margin:6px 0 16px}
 .hook{background:var(--teal-soft);border-radius:12px;padding:12px 16px;margin:0 0 18px;font-size:17px}
 .hook b{color:var(--teal)}
+.vid{display:inline-flex;gap:8px;align-items:center;padding:7px 14px;border:1px solid var(--line);border-radius:99px;text-decoration:none;font-weight:500;font-size:14px;background:var(--card)}
+.vids{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin:-6px 0 18px}
+.vby{font-size:13px;color:var(--muted)}
+.vid.ghostv{background:transparent;color:var(--muted)}
+.vid:hover{border-color:var(--accent);color:var(--accent)}
 .h3{font:600 13px var(--body);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:24px 0 10px}
 .fbox{border-left:4px solid var(--accent);background:var(--accent-soft);border-radius:0 12px 12px 0;padding:6px 14px;overflow-x:auto}
 .fbox + .fbox{margin-top:10px}
@@ -378,6 +384,29 @@ const T=[
  widget:'lineLine',
  q:'Как отличить пересекающиеся прямые от скрещивающихся?',a:R`Смешанное произведение $(\overrightarrow{M_1M_2},p_1,p_2)$: нуль (и $p_1\nparallel p_2$) — пересекаются, ненуль — скрещиваются.`}
 ];
+const PLAYLIST='https://youtube.com/playlist?list=PLaX3n04-uUZoTu4DcD2Eqgq-h5wimh_uT';
+/* Ссылки на конкретные видео по вопросам: 'p1':'https://youtu.be/...' (с тайм-кодом ?t=120). Пока пусто, везде ведёт плейлист. */
+const Y='https://youtu.be/';
+const ITMO={by:'ITMO Mathematical Community, лекция 5'},IRA={by:'Ирина Солдатенко, лекция 12'},DV={by:'Видеокурсы DA VINCI'};
+const VIDEO={
+ p1:{u:Y+'X4qM565JgPY',by:'ФПМИ для чайников, урок 10'},
+ p2:{u:Y+'hJ2G6Pst3tM',by:'Мемория, §8.1'},
+ p3:{u:Y+'1YjCnAncR34?t=1879',by:ITMO.by,at:'31:19'},
+ p4:{u:Y+'zJL1InWw7O0',by:DV.by+', урок 6'},
+ p5:{u:Y+'1YjCnAncR34?t=1307',by:ITMO.by,at:'21:47'},
+ p6:{u:Y+'1YjCnAncR34?t=497',by:ITMO.by,at:'08:17'},
+ s1:{u:Y+'JC5CHB30zfI',by:IRA.by},
+ s2:{u:Y+'0PTNydDeJbo',by:DV.by+', урок 5'},
+ s3:{u:Y+'1YjCnAncR34?t=2984',by:ITMO.by,at:'49:44'},
+ s4:{u:Y+'JC5CHB30zfI',by:IRA.by},
+ s5:{u:Y+'JC5CHB30zfI',by:IRA.by},
+ s7:{u:Y+'JC5CHB30zfI',by:IRA.by},
+ s8:{u:Y+'1YjCnAncR34?t=2950',by:ITMO.by,at:'49:10'},
+ s9:{u:Y+'JC5CHB30zfI',by:IRA.by},
+ s12:{u:Y+'1YjCnAncR34?t=3328',by:ITMO.by,at:'55:28'},
+ s13:{u:Y+'JC5CHB30zfI',by:IRA.by},
+ s14:{u:Y+'JC5CHB30zfI',by:IRA.by}
+};
 const PART={plane:'Прямая на плоскости',space:'Плоскость и прямая в пространстве'};
 
 /* ---------- утилиты ---------- */
@@ -608,6 +637,8 @@ function renderTopic(t){
   card.appendChild(el('div',{class:'eyebrow'},PART[t.part]+' · вопрос '+t.n));
   card.appendChild(el('h2',null,t.title));
   card.appendChild(el('p',{class:'hook'},'<b>Суть.</b> '+t.hook));
+  const vd=VIDEO[t.id];
+  card.appendChild(el('p',{class:'vids'},(vd?'<a class="vid" href="'+vd.u+'" target="_blank" rel="noopener">▶ Видео по теме'+(vd.at?' (с '+vd.at+')':'')+'</a><span class="vby">'+vd.by+'</span>':'')+'<a class="vid ghostv" href="'+PLAYLIST+'" target="_blank" rel="noopener">Плейлист по алгебре и геометрии</a>'));
   card.appendChild(el('div',{class:'h3'},'Главное'));
   t.formulas.forEach(f=>{const b=el('div',{class:'fbox'});tx(b,f,true);card.appendChild(b)});
   if(t.table){card.appendChild(el('div',{class:'h3'},'Таблица'));const w=el('div',{class:'tbl'});let h='<table><thead><tr>'+t.table.head.map(x=>'<th>'+x+'</th>').join('')+'</tr></thead><tbody>';t.table.rows.forEach(r=>{h+='<tr>'+r.map(x=>'<td>'+x+'</td>').join('')+'</tr>'});w.innerHTML=h+'</tbody></table>';card.appendChild(w)}
